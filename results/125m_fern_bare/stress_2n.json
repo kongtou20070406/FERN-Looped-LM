@@ -1,0 +1,223 @@
+{
+  "ckpt": "outputs/weights_bf16/125m_fern_bare_2p0b_bf16.pt",
+  "arch": "fern",
+  "scale": "125M",
+  "reg": "none",
+  "seen_tokens": 2000158720,
+  "val_bin": "/workspace/data/fern_125m/val.bin",
+  "val_sha256_1mb": "8c60f932316d7a32",
+  "length_2n_T": 16,
+  "length_2n": {
+    "L2048": {
+      "seq_len": 2048,
+      "think_steps": 16,
+      "nll": 3.79545,
+      "ci95": [
+        3.57358,
+        4.01733
+      ],
+      "worst_block_nll": 4.12227,
+      "ppl": 44.5,
+      "n_blocks": 8,
+      "n_tokens": 16384,
+      "peak_vram_gb": 1.515,
+      "analytical_kv_mb": 21.5,
+      "wall_sec": 6.22
+    },
+    "L4096": {
+      "seq_len": 4096,
+      "think_steps": 16,
+      "nll": 3.64343,
+      "ci95": [
+        3.44612,
+        3.84073
+      ],
+      "worst_block_nll": 4.10499,
+      "ppl": 38.22,
+      "n_blocks": 8,
+      "n_tokens": 32768,
+      "peak_vram_gb": 1.525,
+      "analytical_kv_mb": 41.5,
+      "wall_sec": 6.13
+    },
+    "L8192": {
+      "seq_len": 8192,
+      "think_steps": 16,
+      "nll": 3.61304,
+      "ci95": [
+        3.46251,
+        3.76357
+      ],
+      "worst_block_nll": 4.00795,
+      "ppl": 37.08,
+      "n_blocks": 8,
+      "n_tokens": 65536,
+      "peak_vram_gb": 2.565,
+      "analytical_kv_mb": 81.5,
+      "wall_sec": 4.26
+    },
+    "L16384": {
+      "seq_len": 16384,
+      "think_steps": 16,
+      "nll": 3.6949,
+      "ci95": [
+        3.47563,
+        3.91416
+      ],
+      "worst_block_nll": 3.90161,
+      "ppl": 40.24,
+      "n_blocks": 4,
+      "n_tokens": 65536,
+      "peak_vram_gb": 6.966,
+      "analytical_kv_mb": 161.5,
+      "wall_sec": 5.2
+    },
+    "L32768": {
+      "seq_len": 32768,
+      "think_steps": 16,
+      "nll": 3.68538,
+      "ci95": [
+        3.41498,
+        3.95579
+      ],
+      "worst_block_nll": 3.88081,
+      "ppl": 39.86,
+      "n_blocks": 4,
+      "n_tokens": 131072,
+      "peak_vram_gb": 24.014,
+      "analytical_kv_mb": 321.5,
+      "wall_sec": 14.35
+    }
+  },
+  "depth_2n": {
+    "seq_len": 2048,
+    "n_blocks": 8,
+    "n_tokens": 16384,
+    "wall_sec": 59.06,
+    "peak_vram_gb": 1.668,
+    "by_depth": {
+      "T1": {
+        "depth": 1,
+        "nll": 3.81574,
+        "ci95": [
+          3.59138,
+          4.0401
+        ],
+        "worst_block_nll": 4.14121,
+        "ppl": 45.41,
+        "analytical_kv_mb": 20.0
+      },
+      "T2": {
+        "depth": 2,
+        "nll": 3.79685,
+        "ci95": [
+          3.57411,
+          4.01959
+        ],
+        "worst_block_nll": 4.12331,
+        "ppl": 44.56,
+        "analytical_kv_mb": 21.5
+      },
+      "T4": {
+        "depth": 4,
+        "nll": 3.7956,
+        "ci95": [
+          3.57371,
+          4.01748
+        ],
+        "worst_block_nll": 4.12202,
+        "ppl": 44.5,
+        "analytical_kv_mb": 21.5
+      },
+      "T8": {
+        "depth": 8,
+        "nll": 3.79559,
+        "ci95": [
+          3.57355,
+          4.01762
+        ],
+        "worst_block_nll": 4.12233,
+        "ppl": 44.5,
+        "analytical_kv_mb": 21.5
+      },
+      "T16": {
+        "depth": 16,
+        "nll": 3.7954,
+        "ci95": [
+          3.5735,
+          4.01731
+        ],
+        "worst_block_nll": 4.12227,
+        "ppl": 44.5,
+        "analytical_kv_mb": 21.5
+      },
+      "T32": {
+        "depth": 32,
+        "nll": 3.79544,
+        "ci95": [
+          3.57354,
+          4.01735
+        ],
+        "worst_block_nll": 4.12186,
+        "ppl": 44.5,
+        "analytical_kv_mb": 21.5
+      },
+      "T64": {
+        "depth": 64,
+        "nll": 3.79536,
+        "ci95": [
+          3.57322,
+          4.0175
+        ],
+        "worst_block_nll": 4.12246,
+        "ppl": 44.49,
+        "analytical_kv_mb": 21.5
+      },
+      "T128": {
+        "depth": 128,
+        "nll": 3.79539,
+        "ci95": [
+          3.57343,
+          4.01736
+        ],
+        "worst_block_nll": 4.12207,
+        "ppl": 44.5,
+        "analytical_kv_mb": 21.5
+      },
+      "T256": {
+        "depth": 256,
+        "nll": 3.79543,
+        "ci95": [
+          3.57346,
+          4.0174
+        ],
+        "worst_block_nll": 4.1226,
+        "ppl": 44.5,
+        "analytical_kv_mb": 21.5
+      },
+      "T512": {
+        "depth": 512,
+        "nll": 3.7954,
+        "ci95": [
+          3.5735,
+          4.0173
+        ],
+        "worst_block_nll": 4.12191,
+        "ppl": 44.5,
+        "analytical_kv_mb": 21.5
+      },
+      "T1024": {
+        "depth": 1024,
+        "nll": 3.7956,
+        "ci95": [
+          3.57348,
+          4.01772
+        ],
+        "worst_block_nll": 4.12288,
+        "ppl": 44.5,
+        "analytical_kv_mb": 21.5
+      }
+    }
+  },
+  "total_wall_sec": 95.95
+}

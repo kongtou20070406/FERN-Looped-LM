@@ -1,0 +1,84 @@
+{
+  "ckpt": "outputs/125m_fern_bare/ckpt_final.pt",
+  "arch": "fern",
+  "scale": "125M",
+  "reg": "none",
+  "seen_tokens": 2000158720,
+  "lmeval_T": 8,
+  "depth_sweep": null,
+  "length_sweep": null,
+  "adaptive_depth": null,
+  "lm_eval": {
+    "lambada_openai": {
+      "name": "lambada_openai",
+      "alias": "lambada_openai",
+      "sample_len": 5153,
+      "perplexity,none": 404.45525757294627,
+      "perplexity_stderr,none": 21.47968549818206,
+      "acc,none": 0.19115078594993207,
+      "acc_stderr,none": 0.00547814976083575
+    },
+    "hellaswag": {
+      "name": "hellaswag",
+      "alias": "hellaswag",
+      "sample_len": 10042,
+      "acc,none": 0.27155945030870343,
+      "acc_stderr,none": 0.0044385491525380065,
+      "acc_norm,none": 0.27544313881696875,
+      "acc_norm_stderr,none": 0.0044582429605568305
+    },
+    "piqa": {
+      "name": "piqa",
+      "alias": "piqa",
+      "sample_len": 1838,
+      "acc,none": 0.5941240478781284,
+      "acc_stderr,none": 0.011457256809261783,
+      "acc_norm,none": 0.5799782372143635,
+      "acc_norm_stderr,none": 0.011515615810587486
+    },
+    "winogrande": {
+      "name": "winogrande",
+      "alias": "winogrande",
+      "sample_len": 1267,
+      "acc,none": 0.5256511444356748,
+      "acc_stderr,none": 0.014033980956108558
+    },
+    "arc_easy": {
+      "name": "arc_easy",
+      "alias": "arc_easy",
+      "sample_len": 2376,
+      "acc,none": 0.44276094276094274,
+      "acc_stderr,none": 0.010192333348394455,
+      "acc_norm,none": 0.4078282828282828,
+      "acc_norm_stderr,none": 0.010083950240041214
+    },
+    "arc_challenge": {
+      "name": "arc_challenge",
+      "alias": "arc_challenge",
+      "sample_len": 1172,
+      "acc,none": 0.1962457337883959,
+      "acc_stderr,none": 0.011606019881416286,
+      "acc_norm,none": 0.257679180887372,
+      "acc_norm_stderr,none": 0.012780770562768396
+    }
+  },
+  "lm_eval_adaptive_stats": {
+    "max_T": 8,
+    "adaptive_kl_tau": 0.01,
+    "adaptive_ent_t1": 2.0,
+    "avg_T": 3.813,
+    "effective_layers": 26.879,
+    "tokens": 4216416,
+    "exit_counts": {
+      "T1": 651301,
+      "T2": 423337,
+      "T3": 1904348,
+      "T4": 228400,
+      "T5": 29624,
+      "T6": 11033,
+      "T7": 7807,
+      "T8": 960566
+    }
+  },
+  "lm_eval_wall_sec": 461.35
+}

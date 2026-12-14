@@ -1,0 +1,94 @@
+{
+  "ckpt": "outputs/weights_bf16/125m_dense_2p5b_bf16.pt",
+  "arch": "dense",
+  "scale": "125M",
+  "reg": "none",
+  "seen_tokens": 2500329472,
+  "val_bin": "/workspace/data/fern_125m/val.bin",
+  "val_sha256_1mb": "8c60f932316d7a32",
+  "length_2n_T": 1,
+  "length_2n": {
+    "L2048": {
+      "seq_len": 2048,
+      "think_steps": 1,
+      "nll": 3.71604,
+      "ci95": [
+        3.49918,
+        3.9329
+      ],
+      "worst_block_nll": 4.03608,
+      "ppl": 41.1,
+      "n_blocks": 8,
+      "n_tokens": 16384,
+      "peak_vram_gb": 1.52,
+      "analytical_kv_mb": 24.0,
+      "wall_sec": 0.39
+    },
+    "L4096": {
+      "seq_len": 4096,
+      "think_steps": 1,
+      "nll": 3.62698,
+      "ci95": [
+        3.44244,
+        3.81153
+      ],
+      "worst_block_nll": 4.05355,
+      "ppl": 37.6,
+      "n_blocks": 8,
+      "n_tokens": 32768,
+      "peak_vram_gb": 1.53,
+      "analytical_kv_mb": 48.0,
+      "wall_sec": 0.29
+    },
+    "L8192": {
+      "seq_len": 8192,
+      "think_steps": 1,
+      "nll": 3.72464,
+      "ci95": [
+        3.59076,
+        3.85851
+      ],
+      "worst_block_nll": 4.08913,
+      "ppl": 41.46,
+      "n_blocks": 8,
+      "n_tokens": 65536,
+      "peak_vram_gb": 1.538,
+      "analytical_kv_mb": 96.0,
+      "wall_sec": 0.57
+    },
+    "L16384": {
+      "seq_len": 16384,
+      "think_steps": 1,
+      "nll": 4.15729,
+      "ci95": [
+        3.93087,
+        4.38372
+      ],
+      "worst_block_nll": 4.34161,
+      "ppl": 63.9,
+      "n_blocks": 4,
+      "n_tokens": 65536,
+      "peak_vram_gb": 1.566,
+      "analytical_kv_mb": 192.0,
+      "wall_sec": 0.64
+    },
+    "L32768": {
+      "seq_len": 32768,
+      "think_steps": 1,
+      "nll": 4.77438,
+      "ci95": [
+        4.52605,
+        5.02271
+      ],
+      "worst_block_nll": 4.92738,
+      "ppl": 118.44,
+      "n_blocks": 4,
+      "n_tokens": 131072,
+      "peak_vram_gb": 2.117,
+      "analytical_kv_mb": 384.0,
+      "wall_sec": 1.64
+    }
+  },
+  "depth_2n": {},
+  "total_wall_sec": 3.84
+}

@@ -1,0 +1,67 @@
+{
+  "ckpt": "outputs/125m_fern_bare/ckpt_final.pt",
+  "arch": "fern",
+  "scale": "125M",
+  "reg": "none",
+  "seen_tokens": 2000158720,
+  "lmeval_T": 1,
+  "depth_sweep": null,
+  "length_sweep": null,
+  "adaptive_depth": null,
+  "lm_eval": {
+    "lambada_openai": {
+      "name": "lambada_openai",
+      "alias": "lambada_openai",
+      "sample_len": 5153,
+      "perplexity,none": 420.4004321653071,
+      "perplexity_stderr,none": 22.441027761539154,
+      "acc,none": 0.18862798369881623,
+      "acc_stderr,none": 0.005450359472028294
+    },
+    "hellaswag": {
+      "name": "hellaswag",
+      "alias": "hellaswag",
+      "sample_len": 10042,
+      "acc,none": 0.27106154152559253,
+      "acc_stderr,none": 0.0044359934925839156,
+      "acc_norm,none": 0.2735510854411472,
+      "acc_norm_stderr,none": 0.00444870161179509
+    },
+    "piqa": {
+      "name": "piqa",
+      "alias": "piqa",
+      "sample_len": 1838,
+      "acc,none": 0.5935799782372143,
+      "acc_stderr,none": 0.011459682650123584,
+      "acc_norm,none": 0.5816104461371056,
+      "acc_norm_stderr,none": 0.011509380214588211
+    },
+    "winogrande": {
+      "name": "winogrande",
+      "alias": "winogrande",
+      "sample_len": 1267,
+      "acc,none": 0.5146014206787688,
+      "acc_stderr,none": 0.014046492383275835
+    },
+    "arc_easy": {
+      "name": "arc_easy",
+      "alias": "arc_easy",
+      "sample_len": 2376,
+      "acc,none": 0.43434343434343436,
+      "acc_stderr,none": 0.010170943451269418,
+      "acc_norm,none": 0.40446127946127947,
+      "acc_norm_stderr,none": 0.010070746648278778
+    },
+    "arc_challenge": {
+      "name": "arc_challenge",
+      "alias": "arc_challenge",
+      "sample_len": 1172,
+      "acc,none": 0.19027303754266212,
+      "acc_stderr,none": 0.011470424179225712,
+      "acc_norm,none": 0.25,
+      "acc_norm_stderr,none": 0.012653835621466646
+    }
+  },
+  "lm_eval_adaptive_stats": null,
+  "lm_eval_wall_sec": 104.94
+}
