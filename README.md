@@ -6,11 +6,11 @@
 *College of Robotics, Beijing Union University*
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(Preprint)-B31B1B?style=flat-square&logo=adobeacrobatreader&logoColor=white)](paper/FERN_preprint.pdf)
-[![Models](https://img.shields.io/badge/Models-50M%20%26%20125M-1D4ED8?style=flat-square)](results/)
+[![Weights](https://img.shields.io/badge/Weights-HuggingFace%20(50M%20%26%20125M)-FFD21E?style=flat-square&logo=huggingface&logoColor=black)](https://huggingface.co/kongtou2077/FERN-125M)
 [![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.5-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](requirements.txt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E?style=flat-square)](LICENSE)
 
-[**Paper PDF**](paper/FERN_preprint.pdf) · [**Quickstart**](#quickstart) · [**Architecture**](#architecture) · [**Results**](#headline-results) · [**Reproduce**](#reproducing-experiments) · [**Citation**](#citation)
+[**Paper PDF**](paper/FERN_preprint.pdf) · [**HF Weights**](https://huggingface.co/kongtou2077/FERN-125M) · [**Quickstart**](#quickstart) · [**Architecture**](#architecture) · [**Results**](#headline-results) · [**Reproduce**](#reproducing-experiments) · [**Citation**](#citation)
 
 </div>
 
@@ -183,7 +183,12 @@ python experiments/train_50m_manifold_isoflop.py \
 | [`results/`](results/) | Raw verified JSON evaluation logs backing all 50M and 125M tables. |
 | [`tests/test_fern_invariants.py`](tests/test_fern_invariants.py) | Fast CPU verification suite for zero-homogeneity, $-\ln 2$ measure conservation, and causality. |
 
-> **Pretrained BF16 Weights (50M & 125M):** Compact BF16 inference checkpoints (`50m_fern_bare`, `125m_fern_bare`, `125m_ouro`, `125m_huginn`, `125m_dense_2p5b`) will be published under **GitHub Releases** alongside the v1 tag.
+> **Pretrained BF16 Weights (50M & 125M) — Live on HuggingFace:** All 7 BF16 inference checkpoints (`125m_fern_bare`, `125m_ouro`, `125m_huginn`, `125m_dense_2p5b`, `125m_dense_2p0b`, `125m_fern_resreg`, and `50m_fern_bare`) are publicly hosted at [**`kongtou2077/FERN-125M`**](https://huggingface.co/kongtou2077/FERN-125M):
+>
+> ```python
+> from huggingface_hub import hf_hub_download
+> ckpt = hf_hub_download("kongtou2077/FERN-125M", "125m/125m_fern_bare_2p0b_bf16.pt")
+> ```
 
 ---
 
