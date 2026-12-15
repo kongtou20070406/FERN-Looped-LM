@@ -24,6 +24,8 @@
 </p>
 
 > **Release Scope (v1):** This repository releases the complete **50M & 125M** codebase, training/evaluation pipelines, three-clock mechanistic audit suite, verified JSON logs, and the [preprint PDF](paper/FERN_preprint.pdf). Larger-scale checkpoints and follow-up experiments will be added in v2.
+>
+> **Preprint:** Included in [`paper/FERN_preprint.pdf`](paper/FERN_preprint.pdf) — currently seeking an arXiv `cs.CL` endorsement (code `SEGRFI`, see [Issue #1](https://github.com/kongtou20070406/FERN-Looped-LM/issues/1)).
 
 ---
 
