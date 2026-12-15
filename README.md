@@ -15,7 +15,9 @@
 </div>
 
 > [!IMPORTANT]
-> **Fixed-Evidence Recurrent Network (FERN)** removes explicit step indices, drifting residual norms, and attention measure jumps from weight-tied looped language models. Trained only up to depth $T \le 4$ and length $L = 2048$, **125M FERN** extrapolates flatly to **$T = 2^{15} = 32{,}768$ iterations (196,608 effective Core layers)** at constant **21.5 MB** BF16 KV memory, beats an Iso-FLOP Dense baseline by **1.09 nats ($3.0\times$ PPL)** at $16\times$ length ($L = 32{,}768$), and gains **+51.6 pp** purely from test-time unrolling on unseen-length non-Abelian group state tracking ($50\text{M}$).
+> **Fixed-Evidence Recurrent Network (FERN)** removes explicit step indices, drifting residual norms, and attention measure jumps from weight-tied looped language models. Trained only up to depth $T \le 4$ and length $L = 2048$, **125M FERN** extrapolates flatly to **$T = 2^{15} = 32{,}768$ iterations (196,608 effective Core layers)** at constant **21.5 MB** BF16 KV memory, supports hole-free zero-parameter early exit cutting Core compute by **38.1%** without quality loss, and gains **+51.6 pp** purely from test-time unrolling on unseen-length non-Abelian group state tracking ($50\text{M}$).
+>
+> **Positional Encoding Clarification (Updated 2026-12-15):** In our 125M runs below, FERN's Core layers use `hybrid_damped_rope` (half-head ALiBi slopes + RoPE; Prelude/Coda use bare RoPE), whereas the Dense, Ouro, and Huginn 125M baselines use bare RoPE. Thanks to `@dubnubdubnub` for independently replicating FERN at 50M and flagging this confound: their 50M ablation confirmed that (a) the long-context NLL margin (`L=8192/32768`) comes primarily from ALiBi rather than the loop architecture, while (b) FERN's zero-drift depth extrapolation (`Δ T4→256 = -0.0001`) and constant KV footprint hold identically with bare RoPE (zero ALiBi). We are running a full 6-arm 50M positional-encoding matrix (adding matched ALiBi to Dense, Ouro, and Huginn alongside bare-RoPE FERN) and will publish the numbers & weights here once complete.
 
 <p align="center">
   <img src="assets/fern_2n_clean.png" alt="FERN 2^n Depth, KV Memory, 16x Length, and 50M Algorithmic Extrapolation" width="96%">
@@ -83,7 +85,7 @@ Most looped language models leak iteration progress through three clock pathways
 
 A natural question about evidence-anchored loops ($\cos(h_4, x_0) = 0.397$ vs. $0.02\text{--}0.03$ for Huginn/Ouro) is whether the Prelude does all the work while the loop degenerates into a flat Transformer. The answer depends sharply on **whether the task requires sequential depth**:
 
-- **On standard web next-token prediction (125M FineWeb-Edu):** Most natural tokens genuinely settle in 1–4 passes ($\text{NLL}_{T1} = 3.673 \to \text{NLL}_{T4} = 3.651$, $99\%$ settled by $T=4$). Here the architectural requirement is **zero-drift stability past the horizon ($T = 2^{15}$) + constant $O(L)$ KV memory + $16\times$ length extrapolation**, avoiding Ouro's collapse ($+0.779$ nats by $T=64$) and Huginn's capacity tax ($+0.143$ nats).
+- **On standard web next-token prediction (125M FineWeb-Edu):** Most natural tokens genuinely settle in 1–4 passes ($\text{NLL}_{T1} = 3.673 \to \text{NLL}_{T4} = 3.651$, $99\%$ settled by $T=4$). Here the architectural requirement is **zero-drift stability past the horizon ($T = 2^{15}$) + constant $O(L)$ KV memory + hole-free early exit**, avoiding Ouro's collapse ($+0.779$ nats by $T=64$) and Huginn's capacity tax ($+0.143$ nats).
 - **On true multi-step composition (50M Non-Abelian Group State Tracking, $L_{\text{train}} \le 8 \to L_{\text{test}} = 12, 16$):** Single-pass / Prelude-dominated execution **fails outright** ($T=1$: **4.7%** on $S_4$ $L{=}16$, **8.6%** on $D_4$ $L{=}16$, **14.8%** on $D_4$ $L{=}12$). Unrolling past training depth drives **+51.6 pp** ($3.9\% \to 55.5\%$) on $S_4$ and **+28.1 pp** ($43.0\% \to 71.1\%$) on $D_4$.
 - **Direct causal mid-loop state swap (`C0.1` in `results/50m_state_tracking/s42_scale3x_dense_and_bare.json`):** Swapping the recurrent latent state mid-loop on unseen-length $D_4$ ($L{=}12$, $n=128$) collapses exact-match accuracy by **$-42.2$ pp ($97.7\% \to 55.5\%$)**, breaking $47/106$ loop-solved items and directly proving causal reliance on multi-step recurrent state. `scripts/05_clock_mechanistic_audit.py` also includes **Probe 6** (`swap_h1` / `rand_h1` / `zero_h1`) for running mid-loop activation swap and randomization on any LM checkpoint.
 
@@ -111,7 +113,7 @@ A natural question about evidence-anchored loops ($\cos(h_4, x_0) = 0.397$ vs. $
 | **FERN Bare (Ours)** | **124.0M** | 3.673 | **3.651** | **0.0000** | **3.679** | **21.5 / 21.5 MB** | **38.06** | **38.12** | **23.45** |
 
 - **Extreme $2^n$ depth ($T = 2^{15} = 32{,}768$):** Across **196,608 effective Core layers**, 125M FERN shifts by $\Delta = -0.0003$ nats ($3.8473 \to 3.8470$) at **21.5 MB** KV, versus **640 GB** (Ouro, $30{,}482\times$) and **384 GB** (Huginn, $18{,}289\times$).
-- **Extreme $16\times$ length ($L = 2^{15} = 32{,}768$, $T=16$):** 125M FERN holds **3.685 NLL (39.9 PPL)** while Iso-FLOP Dense (2.5B tok) degrades to **4.774 NLL (118.4 PPL)** — a **$-1.089$ nat ($3.0\times$ PPL)** margin.
+- **Extreme $16\times$ length ($L = 2^{15} = 32{,}768$, $T=16$):** With `hybrid_damped_rope` (ALiBi+RoPE) in Core layers, 125M FERN holds **3.685 NLL (39.9 PPL)** without cache blowup, showing constant $O(L+W)$ Dual-Bank KV composes cleanly with ALiBi length extrapolation (note: Dense/Ouro/Huginn 125M baselines use bare RoPE, so their `L=8192/32768` NLLs are not PE-matched; see the Positional Encoding Clarification above).
 
 ### 3. Mechanistic Three-Clock Audit (125M, $n=16{,}384$ Tokens; Probe Chance = 25.0%)
 
