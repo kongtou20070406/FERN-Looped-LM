@@ -9,9 +9,11 @@ from pathlib import Path
 import torch
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-from fern_v5_dualbank import FERNv5DualBankLM, _rms_norm_f32, _rms_val_f32  # noqa: E402
+from src import DenseMatchedLM, FERNv5DualBankLM, HuginnStyleLoopedLM, OuroStyleLoopedLM  # noqa: E402
+from src.fern_v5_dualbank import _rms_norm_f32, _rms_val_f32  # noqa: E402
 
 
 def _make_tiny_fern() -> FERNv5DualBankLM:

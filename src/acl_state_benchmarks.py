@@ -27,13 +27,12 @@ import numpy as np
 import torch
 from torch import nn
 
-_HERE = Path(__file__).resolve().parent
-_A100_SRC = _HERE.parent / "a100_scaling_kit" / "src"
-if str(_A100_SRC) not in sys.path:
-    sys.path.insert(0, str(_A100_SRC))
-
-from data_pipeline import TokenizerAdapter  # noqa: E402
-from eval_frontier import wilson_ci95  # noqa: E402
+if __package__:
+    from .data_pipeline import TokenizerAdapter
+    from .eval_frontier import wilson_ci95
+else:
+    from data_pipeline import TokenizerAdapter  # noqa: E402
+    from eval_frontier import wilson_ci95  # noqa: E402
 
 
 # ---------------------------------------------------------------------------

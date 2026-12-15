@@ -32,22 +32,10 @@ import torch
 from torch.nn import functional as F
 
 _HERE = Path(__file__).resolve().parent
-_CAND_ROOTS = [_HERE.parent, _HERE, _HERE.parent / "experiments" / "20261204_s4_recurrent_lm_17m"]
-for _root in _CAND_ROOTS:
-    for _sub in (
-        "scripts",
-        "fern_h200_kit",
-        "src",
-        "experiments",
-        "fern_resreg_stage",
-        "fern_v5_dualbank_stage",
-        "fern_v4_2_stage",
-        "fern_v4_stage",
-        "a100_scaling_kit/src",
-    ):
-        _p = _root / _sub
-        if _p.is_dir() and str(_p) not in sys.path:
-            sys.path.insert(0, str(_p))
+_REPO_ROOT = _HERE.parent
+for _p in (_REPO_ROOT, _HERE, _REPO_ROOT / "src", _REPO_ROOT / "experiments"):
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 # Import model builder cleanly from sibling 02_train_fern.py
 import importlib.util  # noqa: E402

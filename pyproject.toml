@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fern-looped-lm"
+version = "0.1.0"
+description = "FERN: Eliminating Implicit Clocks in Looped Language Models"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.5.0",
+    "numpy>=1.26.0",
+    "tiktoken>=0.7.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]

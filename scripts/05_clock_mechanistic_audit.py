@@ -984,6 +984,109 @@ def probe5_bank2_causal_intervention(
     }
 
 
+@torch.no_grad()
+def probe6_midloop_activation_swap_and_randomize(
+    model: FERNv5DualBankLM,
+    val_arr: np.memmap | np.ndarray,
+    seq_len: int,
+    n_blocks: int,
+    device: torch.device,
+) -> dict[str, Any]:
+    """Probe 6: Causal mid-loop state swap / Gaussian randomize / zero-recurrence at T=4.
+
+    Directly tests whether the recurrent state h_1 carries causal information into steps 2..4
+    on top of the anchored Prelude evidence x_0 (complementing C0.1 state swap on D_4/S_4).
+    """
+    amp = torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda"))
+    w_head = model.lm_head.weight
+    n_blk = max(2, n_blocks)
+    xs, ys = [], []
+    for b in range(n_blk):
+        st = b * seq_len
+        chunk = np.asarray(val_arr[st : st + seq_len + 1], dtype=np.int64)
+        xs.append(torch.from_numpy(chunk[:-1]).unsqueeze(0).to(device))
+        ys.append(torch.from_numpy(chunk[1:]).unsqueeze(0).to(device))
+
+    clean_nlls, swap_nlls, rand_nlls, zero_nlls = [], [], [], []
+    d_swap, d_rand, d_zero = [], [], []
+    kl_swap, kl_rand, kl_zero = [], [], []
+
+    # Precompute donor h_1 states across blocks for distribution-matched cross-sequence swap
+    h1_cache: list[torch.Tensor] = []
+    for b in range(n_blk):
+        with amp:
+            x0_b, _, _, _ = model.encode_prelude(xs[b])
+            scales_b = [l.precompute_scales(x0_b.dtype) for l in model.rec_layers]
+            h1_b, _ = model._first_pass_and_build_kvs(x0_b, None, scales_b)
+        h1_cache.append(h1_b.detach())
+
+    gen = torch.Generator(device=device)
+    gen.manual_seed(2027)
+
+    for b in range(n_blk):
+        x, y = xs[b], ys[b]
+        donor = h1_cache[(b + 1) % n_blk]
+        with amp:
+            x0, _, _, _ = model.encode_prelude(x)
+            scales = [l.precompute_scales(x0.dtype) for l in model.rec_layers]
+            h1, kvs = model._first_pass_and_build_kvs(x0, None, scales)
+
+            def _roll_from(h_init: torch.Tensor) -> torch.Tensor:
+                cur = h_init
+                for _ in range(3):
+                    cur = model._step_rec(cur, x0, kvs, scales, orig_pos=None)
+                z, _ = model._run_coda(cur, return_hidden_only=True)
+                return z
+
+            rms_h1 = h1.float().pow(2).mean(dim=-1, keepdim=True).sqrt()
+            noise = torch.randn(h1.shape, generator=gen, device=device, dtype=torch.float32)
+            noise = (noise / noise.pow(2).mean(dim=-1, keepdim=True).sqrt().clamp_min(1e-6) * rms_h1).to(h1.dtype)
+
+            z_clean = _roll_from(h1)
+            z_swap = _roll_from(donor.to(h1.dtype))
+            z_rand = _roll_from(noise)
+            z_zero = _roll_from(torch.zeros_like(h1))
+
+            L = x.size(1)
+            nc = ns = nr = nz = 0.0
+            k_s = k_r = k_z = 0.0
+            for s in range(0, L, 256):
+                e = min(L, s + 256)
+                yc = y[0, s:e].unsqueeze(-1)
+                lpc = F.log_softmax(F.linear(z_clean[0, s:e], w_head).float(), dim=-1)
+                lps = F.log_softmax(F.linear(z_swap[0, s:e], w_head).float(), dim=-1)
+                lpr = F.log_softmax(F.linear(z_rand[0, s:e], w_head).float(), dim=-1)
+                lpz = F.log_softmax(F.linear(z_zero[0, s:e], w_head).float(), dim=-1)
+                pc = lpc.exp()
+                nc += float((-lpc.gather(-1, yc)).sum().item())
+                ns += float((-lps.gather(-1, yc)).sum().item())
+                nr += float((-lpr.gather(-1, yc)).sum().item())
+                nz += float((-lpz.gather(-1, yc)).sum().item())
+                k_s += float((pc * (lpc - lps)).sum(dim=-1).clamp_min(0.0).sum().item())
+                k_r += float((pc * (lpc - lpr)).sum(dim=-1).clamp_min(0.0).sum().item())
+                k_z += float((pc * (lpc - lpz)).sum(dim=-1).clamp_min(0.0).sum().item())
+
+        nc /= L; ns /= L; nr /= L; nz /= L
+        clean_nlls.append(nc); swap_nlls.append(ns); rand_nlls.append(nr); zero_nlls.append(nz)
+        d_swap.append(ns - nc); d_rand.append(nr - nc); d_zero.append(nz - nc)
+        kl_swap.append(k_s / L); kl_rand.append(k_r / L); kl_zero.append(k_z / L)
+
+    return {
+        "n_blocks": n_blk,
+        "seq_len": seq_len,
+        "clean_T4_nll": round(float(np.mean(clean_nlls)), 5),
+        "swap_h1_T4_nll": round(float(np.mean(swap_nlls)), 5),
+        "rand_h1_T4_nll": round(float(np.mean(rand_nlls)), 5),
+        "zero_h1_T4_nll": round(float(np.mean(zero_nlls)), 5),
+        "delta_swap_h1": _paired_ci95(d_swap),
+        "delta_rand_h1": _paired_ci95(d_rand),
+        "delta_zero_h1": _paired_ci95(d_zero),
+        "kl_clean_to_swap": _paired_ci95(kl_swap),
+        "kl_clean_to_rand": _paired_ci95(kl_rand),
+        "kl_clean_to_zero": _paired_ci95(kl_zero),
+    }
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Mechanistic 3-Clock & Compute/Retain/Reuse Audit")
     p.add_argument("--ckpt", type=str, required=True)
@@ -1021,10 +1124,12 @@ def main() -> None:
     p3 = None
     p4 = None
     p5 = None
+    p6 = None
     if isinstance(model, FERNv5DualBankLM) and model.kv_mode == "dual_bank_live" and not isinstance(model, _train_mod.StepClockedFERN):
         p3 = probe3_dual_bank_measure_and_routing(model, val_arr, seq_len, device)
         p4 = probe4_hole_free_early_exit(model, val_arr, seq_len, max(2, n_blk // 2), device, ent_tau=args.ent_tau)
         p5 = probe5_bank2_causal_intervention(model, val_arr, seq_len, max(2, n_blk // 2), device, ent_tau=args.ent_tau)
+        p6 = probe6_midloop_activation_swap_and_randomize(model, val_arr, seq_len, max(2, n_blk // 2), device)
 
     report = {
         "ckpt": str(args.ckpt),
@@ -1038,6 +1143,7 @@ def main() -> None:
         "probe3_dual_bank_measure_and_routing": p3,
         "probe4_hole_free_early_exit": p4,
         "probe5_bank2_causal_intervention": p5,
+        "probe6_midloop_activation_swap_and_randomize": p6,
     }
     out_p = Path(args.out_json)
     out_p.parent.mkdir(parents=True, exist_ok=True)
@@ -1079,6 +1185,14 @@ def main() -> None:
             f"  [PROBE5 Bank2-Causal] full={p5['full_dual_bank_T4_nll']} "
             f"drop={p5['bank2_dropped_T4_nll']} (all {p5['delta_drop_all']['mean']:+.4f}, hard {p5['delta_drop_hard']['mean']:+.4f}, KL={p5['kl_full_to_drop']['mean']:.4f}) | "
             f"frozen_t1={p5['bank2_frozen_t1_T4_nll']} (all {p5['delta_frozen_t1_all']['mean']:+.4f}, hard {p5['delta_frozen_t1_hard']['mean']:+.4f}, KL={p5['kl_full_to_frozen_t1']['mean']:.4f})",
+            flush=True,
+        )
+    if p6 is not None:
+        print(
+            f"  [PROBE6 State-Swap] clean={p6['clean_T4_nll']} "
+            f"swap_h1={p6['swap_h1_T4_nll']} ({p6['delta_swap_h1']['mean']:+.4f}, KL={p6['kl_clean_to_swap']['mean']:.4f}) | "
+            f"rand_h1={p6['rand_h1_T4_nll']} ({p6['delta_rand_h1']['mean']:+.4f}, KL={p6['kl_clean_to_rand']['mean']:.4f}) | "
+            f"zero_h1={p6['zero_h1_T4_nll']} ({p6['delta_zero_h1']['mean']:+.4f}, KL={p6['kl_clean_to_zero']['mean']:.4f})",
             flush=True,
         )
 

@@ -1,5 +1,5 @@
 {
-  "ckpt": "/mnt/fern_350m_results/125m_ouro_2p0b_bf16.pt",
+  "ckpt": "125m_ouro_2p0b_bf16.pt",
   "arch": "ouro",
   "scale": "125M",
   "reg": "none",

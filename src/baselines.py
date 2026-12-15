@@ -8,17 +8,30 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 
-from s4_model import (
-    CausalQKNormRoPELayer,
-    CausalShortConv,
-    KVCache,
-    RMSNorm,
-    S4RecurrentLM,
-    _append_kv,
-    _join_heads,
-    _sdpa_causal,
-    _split_heads,
-)
+if __package__:
+    from .s4_model import (
+        CausalQKNormRoPELayer,
+        CausalShortConv,
+        KVCache,
+        RMSNorm,
+        S4RecurrentLM,
+        _append_kv,
+        _join_heads,
+        _sdpa_causal,
+        _split_heads,
+    )
+else:
+    from s4_model import (
+        CausalQKNormRoPELayer,
+        CausalShortConv,
+        KVCache,
+        RMSNorm,
+        S4RecurrentLM,
+        _append_kv,
+        _join_heads,
+        _sdpa_causal,
+        _split_heads,
+    )
 
 
 class SandwichCausalRoPELayer(CausalQKNormRoPELayer):

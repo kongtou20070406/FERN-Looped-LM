@@ -38,14 +38,11 @@ pip install -r requirements.txt
 pytest tests/test_fern_invariants.py
 ```
 
-### 2. Minimal Forward Pass (`src/fern_v5_dualbank.py`)
+### 2. Minimal Forward Pass (`from src import FERNv5DualBankLM`)
 
 ```python
-import sys
-sys.path.insert(0, "src")
-
 import torch
-from fern_v5_dualbank import FERNv5DualBankLM
+from src import FERNv5DualBankLM
 
 model = FERNv5DualBankLM(
     kv_mode="dual_bank_live", w_draft=256, measure_norm=True, use_flex_dual_bank=True,
@@ -80,9 +77,28 @@ Most looped language models leak iteration progress through three clock pathways
 
 ---
 
+## Does the Loop Actually Compute, or Is It a Flat Transformer?
+
+A natural question about evidence-anchored loops ($\cos(h_4, x_0) = 0.397$ vs. $0.02\text{--}0.03$ for Huginn/Ouro) is whether the Prelude does all the work while the loop degenerates into a flat Transformer. The answer depends sharply on **whether the task requires sequential depth**:
+
+- **On standard web next-token prediction (125M FineWeb-Edu):** Most natural tokens genuinely settle in 1–4 passes ($\text{NLL}_{T1} = 3.673 \to \text{NLL}_{T4} = 3.651$, $99\%$ settled by $T=4$). Here the architectural requirement is **zero-drift stability past the horizon ($T = 2^{15}$) + constant $O(L)$ KV memory + $16\times$ length extrapolation**, avoiding Ouro's collapse ($+0.779$ nats by $T=64$) and Huginn's capacity tax ($+0.143$ nats).
+- **On true multi-step composition (50M Non-Abelian Group State Tracking, $L_{\text{train}} \le 8 \to L_{\text{test}} = 12, 16$):** Single-pass / Prelude-dominated execution **fails outright** ($T=1$: **4.7%** on $S_4$ $L{=}16$, **8.6%** on $D_4$ $L{=}16$, **14.8%** on $D_4$ $L{=}12$). Unrolling past training depth drives **+51.6 pp** ($3.9\% \to 55.5\%$) on $S_4$ and **+28.1 pp** ($43.0\% \to 71.1\%$) on $D_4$.
+- **Direct causal mid-loop state swap (`C0.1` in `results/50m_state_tracking/s42_scale3x_dense_and_bare.json`):** Swapping the recurrent latent state mid-loop on unseen-length $D_4$ ($L{=}12$, $n=128$) collapses exact-match accuracy by **$-42.2$ pp ($97.7\% \to 55.5\%$)**, breaking $47/106$ loop-solved items and directly proving causal reliance on multi-step recurrent state. `scripts/05_clock_mechanistic_audit.py` also includes **Probe 6** (`swap_h1` / `rand_h1` / `zero_h1`) for running mid-loop activation swap and randomization on any LM checkpoint.
+
+---
+
 ## Headline Results
 
-### 1. Matched 125M Pretraining (2.0B Tokens, Identical SHA-256 Shards)
+### 1. 50M Unseen-Length Algorithmic Depth Emergence ($L_{\text{train}} \le 8,\; T_{\text{train}} \le 4 \to L_{\text{test}} = 16$)
+
+| Task ($5.4\times 10^{16}$ FLOPs) | Model | $T=1$ | $T=4$ | $T=8$ | $T=16/32$ | $\Delta_{>T4}$ | Mid-Loop State Swap (`C0.1`) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| $D_4$ ($L=16$) | Dense 6L | 24.2% | — | — | — | — | — |
+| $D_4$ ($L=16$) | **FERN Bare** | 8.6% | 43.0% | 70.3% | **71.1%** | **+28.1 pp** | $D_4\,(L{=}12)$: $97.7\% \to 55.5\%$ (**−42.2 pp**) |
+| $S_4$ ($L=16$) | Dense 6L | 1.6% | — | — | — | — | — |
+| $S_4$ ($L=16$) | **FERN Bare** | 4.7% | 3.9% | 45.3% | **55.5%** | **+51.6 pp** | $T{=}1$ only $4.7\%$ vs. $T{=}16$ $55.5\%$ |
+
+### 2. Matched 125M Pretraining (2.0B Tokens, Identical SHA-256 Shards)
 
 | Model (125M) | Params | NLL$_{T1}$ $\downarrow$ | NLL$_{T4}$ $\downarrow$ | $\Delta_{T4\to 64}$ $\downarrow$ | $L_{8192}$ $\downarrow$ | KV$_{T4}$ / KV$_{T64}$ $\downarrow$ | AVG-6$_{T4}$ $\uparrow$ | AVG-6$_{\text{Ad}}$ $\uparrow$ | MMLU $\uparrow$ |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -95,7 +111,7 @@ Most looped language models leak iteration progress through three clock pathways
 - **Extreme $2^n$ depth ($T = 2^{15} = 32{,}768$):** Across **196,608 effective Core layers**, 125M FERN shifts by $\Delta = -0.0003$ nats ($3.8473 \to 3.8470$) at **21.5 MB** KV, versus **640 GB** (Ouro, $30{,}482\times$) and **384 GB** (Huginn, $18{,}289\times$).
 - **Extreme $16\times$ length ($L = 2^{15} = 32{,}768$, $T=16$):** 125M FERN holds **3.685 NLL (39.9 PPL)** while Iso-FLOP Dense (2.5B tok) degrades to **4.774 NLL (118.4 PPL)** — a **$-1.089$ nat ($3.0\times$ PPL)** margin.
 
-### 2. Mechanistic Three-Clock Audit (125M, $n=16{,}384$ Tokens; Probe Chance = 25.0%)
+### 3. Mechanistic Three-Clock Audit (125M, $n=16{,}384$ Tokens; Probe Chance = 25.0%)
 
 | 125M Model | $\|h_{16}\|/\|h_1\|$ | $\cos(h_4, x_0)$ | Harm$_{T16\mid T4}$ $\downarrow$ | Linear$_{5..16}$ (Shuf) | MLP$_{5..16}$ Raw / Unit | $0.5\times h_1$ Shock $\Delta$ |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -104,15 +120,7 @@ Most looped language models leak iteration progress through three clock pathways
 | Ouro-125M | 4.37 | 0.030 | 8.81% | 56.5% (23.8%) | 75.5% / 62.4% | +0.0470 |
 
 - **Causal Bank 2 intervention (FERN, $T=4$):** Dropping Bank 2 raises NLL by `+0.01639` (95% CI `[+0.01297, +0.01981]`); freezing Bank 2 at $T=1$ raises NLL by `+0.00178` (`[+0.00022, +0.00335]`; hard tokens `+0.00224`).
-
-### 3. 50M Unseen-Length Group State Tracking ($L_{\text{train}} \le 8,\; T_{\text{train}} \le 4 \to L_{\text{test}} = 16$)
-
-| Task ($5.4\times 10^{16}$ FLOPs) | Model | $T=1$ | $T=4$ | $T=8$ | $T=16/32$ | $\Delta_{>T4}$ |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| $D_4$ ($L=16$) | Dense 6L | 24.2% | — | — | — | — |
-| $D_4$ ($L=16$) | **FERN Bare** | 8.6% | 43.0% | 70.3% | **71.1%** | **+28.1 pp** |
-| $S_4$ ($L=16$) | Dense 6L | 1.6% | — | — | — | — |
-| $S_4$ ($L=16$) | **FERN Bare** | 4.7% | 3.9% | 45.3% | **55.5%** | **+51.6 pp** |
+- **Mid-loop activation swap / randomization (Probe 6):** Run `scripts/05_clock_mechanistic_audit.py` on any checkpoint to measure paired `swap_h1`, `rand_h1`, and `zero_h1` causal deltas and KLs.
 
 ---
 

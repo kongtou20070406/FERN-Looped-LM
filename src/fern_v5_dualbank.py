@@ -30,17 +30,14 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-_HERE = Path(__file__).resolve().parent
-_CAND_PARENTS = [_HERE.parent, _HERE / "experiments" / "20261204_s4_recurrent_lm_17m", _HERE.parent / "experiments" / "20261204_s4_recurrent_lm_17m"]
-for _root in _CAND_PARENTS:
-    for _sub in ("fern_v4_2_stage", "fern_v4_stage", "a100_scaling_kit/src"):
-        _p = _root / _sub
-        if _p.is_dir() and str(_p) not in sys.path:
-            sys.path.insert(0, str(_p))
-
-from fern_v4 import _apply_rope_nobreak, _get_causal_block_mask, _get_dense_alibi_flex_fn  # noqa: E402
-from fern_v4_2 import FERNv42LM  # noqa: E402
-from s4_model import _join_heads, _split_heads  # noqa: E402
+if __package__:
+    from .fern_v4 import _apply_rope_nobreak, _get_causal_block_mask, _get_dense_alibi_flex_fn
+    from .fern_v4_2 import FERNv42LM
+    from .s4_model import _join_heads, _split_heads
+else:
+    from fern_v4 import _apply_rope_nobreak, _get_causal_block_mask, _get_dense_alibi_flex_fn  # noqa: E402
+    from fern_v4_2 import FERNv42LM  # noqa: E402
+    from s4_model import _join_heads, _split_heads  # noqa: E402
 
 
 _DUAL_BANK_FLEX_CACHE: dict[tuple[int, int, bool, bool], object] = {}

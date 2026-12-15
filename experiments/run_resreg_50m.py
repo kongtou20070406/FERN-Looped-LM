@@ -43,16 +43,9 @@ from torch.nn import functional as F
 
 _HERE = Path(__file__).resolve().parent
 _ROOT_EXP = _HERE.parent
-for _sub in (
-    "fern_v5_dualbank_stage",
-    "fern_v4_2_stage",
-    "fern_v4_stage",
-    "a100_scaling_kit/src",
-):
-    for _base in (_ROOT_EXP, _HERE, _HERE / "experiments" / "20261204_s4_recurrent_lm_17m", _ROOT_EXP / "experiments" / "20261204_s4_recurrent_lm_17m"):
-        _p = _base / _sub
-        if _p.is_dir() and str(_p) not in sys.path:
-            sys.path.insert(0, str(_p))
+for _p in (_ROOT_EXP / "src", _ROOT_EXP / "experiments", _ROOT_EXP):
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 from acl_state_benchmarks import (  # noqa: E402
     build_acl_vocab,

@@ -24,16 +24,28 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from baselines import kv_cache_bytes_per_seq
-from data_pipeline import (
-    MemmapBlockSampler,
-    TEST_ENTITIES,
-    TokenizerAdapter,
-    make_arith_sample,
-    make_multichain_multihop_group,
-    make_py3_shadow_sample,
-)
-from s4_model import S4RecurrentLM, project_ball_safe
+if __package__:
+    from .baselines import kv_cache_bytes_per_seq
+    from .data_pipeline import (
+        MemmapBlockSampler,
+        TEST_ENTITIES,
+        TokenizerAdapter,
+        make_arith_sample,
+        make_multichain_multihop_group,
+        make_py3_shadow_sample,
+    )
+    from .s4_model import S4RecurrentLM, project_ball_safe
+else:
+    from baselines import kv_cache_bytes_per_seq
+    from data_pipeline import (
+        MemmapBlockSampler,
+        TEST_ENTITIES,
+        TokenizerAdapter,
+        make_arith_sample,
+        make_multichain_multihop_group,
+        make_py3_shadow_sample,
+    )
+    from s4_model import S4RecurrentLM, project_ball_safe
 
 
 def wilson_ci95(k: int, n: int) -> tuple[float, float]:

@@ -46,23 +46,34 @@ except Exception:
     _FLEX_ATTENTION = None
     _CREATE_BLOCK_MASK = None
 
-A100_SRC = Path(__file__).resolve().parent.parent / "a100_scaling_kit" / "src"
-if str(A100_SRC) not in sys.path:
-    sys.path.insert(0, str(A100_SRC))
-
-from s4_model import (  # noqa: E402
-    CausalQKNormRoPELayer,
-    CausalShortConv,
-    KVCache,
-    RMSNorm,
-    S4Cache,
-    SwiGLU,
-    _append_kv,
-    _get_causal_block_mask,
-    _join_heads,
-    _sdpa_causal,
-    _split_heads,
-)
+if __package__:
+    from .s4_model import (
+        CausalQKNormRoPELayer,
+        CausalShortConv,
+        KVCache,
+        RMSNorm,
+        S4Cache,
+        SwiGLU,
+        _append_kv,
+        _get_causal_block_mask,
+        _join_heads,
+        _sdpa_causal,
+        _split_heads,
+    )
+else:
+    from s4_model import (  # noqa: E402
+        CausalQKNormRoPELayer,
+        CausalShortConv,
+        KVCache,
+        RMSNorm,
+        S4Cache,
+        SwiGLU,
+        _append_kv,
+        _get_causal_block_mask,
+        _join_heads,
+        _sdpa_causal,
+        _split_heads,
+    )
 
 VALID_CORE_VARIANTS = ("v4_ortho", "v4_wh_only", "v4_res", "v4_pure_res", "v4_markov_skip", "s3_sphere", "v3_unnorm")
 VALID_ROUTER_MODES = ("priced", "random", "dense_all")

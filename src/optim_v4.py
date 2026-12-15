@@ -1,6 +1,6 @@
 """FERN-v4 Semantic-Boundary Muon + AdamW Optimizer.
 
-Key v4 upgrade over `a100_scaling_kit/src/muon_opt.py`:
+Key v4 upgrade over `src/muon_opt.py`:
   - Option `wh_in_muon=True` (default): routes 2D core entry operator (`core_wh` / `core_wx`) to
     **Muon with `weight_decay = 0.0`** (matching Prelude/Core per-element RMS `0.4*lr` and equalizing
     all singular directions via Newton-Schulz, ideal for learning multi-mode non-normal/rotational core
@@ -22,11 +22,10 @@ if str(_SRC_DIR) not in sys.path:
 import torch
 from torch import nn
 
-A100_SRC = Path(__file__).resolve().parent.parent / "a100_scaling_kit" / "src"
-if str(A100_SRC) not in sys.path:
-    sys.path.insert(0, str(A100_SRC))
-
-from muon_opt import _apply_semantic_ns, _newton_schulz_5  # noqa: E402
+if __package__:
+    from .muon_opt import _apply_semantic_ns, _newton_schulz_5
+else:
+    from muon_opt import _apply_semantic_ns, _newton_schulz_5  # noqa: E402
 
 _COMPILED_NS5 = None
 

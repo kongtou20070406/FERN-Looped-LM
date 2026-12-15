@@ -23,15 +23,12 @@ if str(_SRC_DIR) not in sys.path:
 
 import torch
 
-HERE = Path(__file__).resolve().parent
-V4_DIR = HERE.parent / "fern_v4_stage"
-A100_SRC = HERE.parent / "a100_scaling_kit" / "src"
-for _p in (str(V4_DIR), str(A100_SRC)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
-from fern_v4 import FERNv4LM  # noqa: E402
-from s4_model import S4Cache  # noqa: E402
+if __package__:
+    from .fern_v4 import FERNv4LM
+    from .s4_model import S4Cache
+else:
+    from fern_v4 import FERNv4LM  # noqa: E402
+    from s4_model import S4Cache  # noqa: E402
 
 
 class FERNv42LM(FERNv4LM):

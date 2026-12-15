@@ -41,12 +41,10 @@ os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 sys.dont_write_bytecode = True
 
 _HERE = Path(__file__).resolve().parent
-_CAND_ROOTS = [_HERE.parent, _HERE / "experiments" / "20261204_s4_recurrent_lm_17m", _HERE.parent / "experiments" / "20261204_s4_recurrent_lm_17m"]
-for _r in _CAND_ROOTS:
-    for _sub in ("fern_v5_dualbank_stage", "fern_v4_2_stage", "fern_v4_stage", "a100_scaling_kit/src"):
-        _p = _r / _sub
-        if _p.is_dir() and str(_p) not in sys.path:
-            sys.path.insert(0, str(_p))
+_ROOT = _HERE.parent
+for _p in (_ROOT / "src", _ROOT / "experiments", _ROOT):
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 import numpy as np  # noqa: E402
 import torch  # noqa: E402

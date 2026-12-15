@@ -29,22 +29,9 @@ from torch.utils.checkpoint import checkpoint as grad_ckpt
 
 _HERE = Path(__file__).resolve().parent
 _REPO_ROOT = _HERE.parent
-_CAND_ROOTS = [_REPO_ROOT, _HERE, _REPO_ROOT / "experiments" / "20261204_s4_recurrent_lm_17m"]
-for _root in _CAND_ROOTS:
-    if _root.is_dir() and str(_root) not in sys.path:
-        sys.path.insert(0, str(_root))
-    for _sub in (
-        "src",
-        "experiments",
-        "fern_resreg_stage",
-        "fern_v5_dualbank_stage",
-        "fern_v4_2_stage",
-        "fern_v4_stage",
-        "a100_scaling_kit/src",
-    ):
-        _p = _root / _sub
-        if _p.is_dir() and str(_p) not in sys.path:
-            sys.path.insert(0, str(_p))
+for _p in (_REPO_ROOT, _HERE, _REPO_ROOT / "src", _REPO_ROOT / "experiments"):
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 try:
     import gpuhub  # type: ignore
