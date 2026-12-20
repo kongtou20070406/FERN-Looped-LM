@@ -8,7 +8,7 @@
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(Preprint)-B31B1B?style=flat-square&logo=adobeacrobatreader&logoColor=white)](paper/FERN_preprint.pdf)
 [![Weights](https://img.shields.io/badge/Weights-HuggingFace%20(50M%20%26%20125M)-FFD21E?style=flat-square&logo=huggingface&logoColor=black)](https://huggingface.co/kongtou2077/FERN-125M)
 [![PyTorch](https://img.shields.io/badge/PyTorch-%E2%89%A52.5-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](requirements.txt)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0F766E?style=flat-square)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-dc2626?style=flat-square)](LICENSE)
 
 [**Paper PDF**](paper/FERN_preprint.pdf) · [**HF Weights**](https://huggingface.co/kongtou2077/FERN-125M) · [**Quickstart**](#quickstart) · [**Architecture**](#architecture) · [**Results**](#headline-results) · [**Reproduce**](#reproducing-experiments) · [**Citation**](#citation)
 
@@ -209,4 +209,4 @@ python experiments/train_50m_manifold_isoflop.py \
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`LicenseRef-MITNC-1.0`).
